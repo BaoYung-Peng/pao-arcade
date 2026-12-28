@@ -7,21 +7,33 @@
     <meta name="referrer" content="no-referrer" />
     <title>鮑圓鵬 | PAO YUAN PENG・遊戲 PV 剪輯與影音後期</title>
     <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/dusk.css" />
+    <link rel="stylesheet" href="css/dusk-edit.css" />
     <link rel="preload" href="assets/fonts/dot.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body data-page="title">
-    <canvas aria-hidden="true" id="studio"></canvas>
-    <div id="mug" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div id="cat" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></div>
+    <div class="harbor" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="assets/dusk/harbor-tall.png" />
+        <img src="assets/dusk/harbor.png" alt="" fetchpriority="high" />
+      </picture>
+      <canvas id="studio"></canvas>
+    </div>
     <header>
-      <div class="brand"><span data-icon="pad"></span>PAO ARCADE</div>
+      <div class="brand">
+        <svg viewBox="0 0 62 44" fill="currentColor" aria-hidden="true">
+          <path d="M1 1L25 10L37 22L47 17L55 17L61 21L52 20L45 25L35 28L16 42L11 42L27 28L3 37L24 25L13 19L30 23L8 12L28 18Z" />
+          <path d="M21 3L35 11L39 19L30 11Z" />
+        </svg>
+        PAO ARCADE
+      </div>
       <nav>
         <button class="tiny" data-page="works"><span data-icon="film"></span>作品集</button
         ><button
           class="tiny"
           id="sound"
-          aria-label="開啟音效"
-          title="開啟音效"
+          aria-label="開啟音樂與音效"
+          title="開啟音樂與音效"
           aria-pressed="false"
         >
           <span data-icon="mute"></span>
@@ -31,17 +43,12 @@
     <main id="glass">
       <div id="skyFX" aria-hidden="true"></div>
       <div id="opening">
-        <div class="hearts" aria-hidden="true">
-          <span data-icon="heart"></span><span data-icon="heart"></span
-          ><span data-icon="heart"></span>
-        </div>
         <h1>鮑圓鵬</h1>
         <div class="latin">PAO YUAN PENG</div>
         <p class="role">遊戲 PV 剪輯 × 影音後期</p>
         <button id="start" class="pixel" data-page="select">
           <span class="play"></span>開始遊戲
         </button>
-        <span class="enter">PRESS ENTER</span>
       </div>
     </main>
     <div id="wipe"></div>
@@ -51,7 +58,7 @@
           <span data-icon="home"></span><span id="backText">回到開場</span>
         </button>
         <div class="meter"><span id="stars"></span><span id="count"></span></div>
-        <button class="back" id="vol" title="音效" aria-label="開啟音效" aria-pressed="false">
+        <button class="back" id="vol" title="開啟音樂與音效" aria-label="開啟音樂與音效" aria-pressed="false">
           <span data-icon="mute"></span>
         </button>
       </div>
@@ -65,7 +72,7 @@
       ></noscript
     >
     <script src="vendor/three.min.js"></script>
-    <script src="js/studio.js"></script>
+    <script src="js/dusk-motion.js"></script>
     <script src="js/profile.js"></script>
     <script src="js/game.js"></script>
   </body>

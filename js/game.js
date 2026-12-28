@@ -200,16 +200,82 @@ const body = document.body,
   scroller = $('#scroll'),
   starred = new Set();
 let sound = false,
-  ac,
   busy = false,
   sel = 0,
   page = 'title',
   timer;
-function cue(freq = 510, type = 'triangle', length = 0.12) {
-  if (!sound) return;
+
+// 《小鵬的存檔點》B 版。增益為線性比例，時間單位皆為秒。
+const bgm = {
+  file: 'assets/audio/pao-arcade-b.mp3',
+  gain: 0.20,
+  duration: 77.2,
+  // 約 24 小節，兩端都在鼓點前，讓起音完整落在循環內。
+  loopStart: 10.344,
+  loopEnd: 70.310,
+  crossfade: 0.030, // 只混合接點前的殘響
+  fade: 0.080, // 喇叭開關淡入淡出
+};
+let ac, master, musicGain, effectsGain, musicLoad, musicSource;
+let audioRevision = 0, suspendTimer, resumeTimer;
+const activeCues = new Set();
+
+function initAudio() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain();
+  master.gain.value = 0;
+  master.connect(ac.destination);
+  musicGain = ac.createGain();
+  musicGain.gain.value = bgm.gain;
+  musicGain.connect(master);
+  effectsGain = ac.createGain();
+  effectsGain.connect(master);
+}
+
+async function loadMusic() {
   try {
-    ac ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
+    const response = await fetch(bgm.file);
+    if (!response.ok || !/^audio\//i.test(response.headers.get('Content-Type') || ''))
+      throw Error('無法取得音訊 (HTTP ' + response.status + ')');
+    const buffer = await ac.decodeAudioData(await response.arrayBuffer());
+    const { loopStart, loopEnd, crossfade } = bgm;
+    const frame = (seconds) => Math.round(seconds * buffer.sampleRate);
+    const start = frame(loopStart), end = frame(loopEnd), count = frame(crossfade);
+    if (
+      Math.abs(buffer.duration - bgm.duration) > 0.25 ||
+      start < count || end - start <= count || end > buffer.length
+    ) throw Error('音檔長度或循環範圍不符');
+
+    // 在解碼後的尾端混入起點「之前」的音訊，保留整段拍距，不修改 MP3。
+    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+      const data = buffer.getChannelData(channel);
+      for (let i = 0; i < count; i++) {
+        const angle = (i / (count - 1)) * Math.PI / 2;
+        data[end - count + i] = data[end - count + i] * Math.cos(angle)
+          + data[start - count + i] * Math.sin(angle);
+      }
+    }
+    return buffer;
+  } catch (error) {
+    console.warn('背景音樂無法播放，仍可使用音效：' + bgm.file, error);
+    return null;
+  }
+}
+
+function startMusic(buffer) {
+  const source = ac.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = Math.round(bgm.loopStart * buffer.sampleRate) / buffer.sampleRate;
+  source.loopEnd = Math.round(bgm.loopEnd * buffer.sampleRate) / buffer.sampleRate;
+  source.connect(musicGain);
+  source.start();
+  musicSource = source;
+}
+
+function cue(freq = 510, type = 'triangle', length = 0.12) {
+  if (!sound || document.hidden || ac?.state !== 'running') return;
+  try {
     const src = ac.createOscillator(),
       g = ac.createGain(),
       t = ac.currentTime;
@@ -219,22 +285,84 @@ function cue(freq = 510, type = 'triangle', length = 0.12) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.075, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    src.connect(g).connect(ac.destination);
+    src.connect(g).connect(effectsGain);
+    activeCues.add(src);
+    src.onended = () => activeCues.delete(src);
     src.start(t);
     src.stop(t + length + 0.02);
   } catch {}
 }
-function setSound() {
-  sound = !sound;
+function updateSoundButtons() {
   ['#sound', '#vol'].forEach((k) => {
     const b = $(k);
-    b.title = sound ? '關閉音效' : '開啟音效';
+    b.title = sound ? '關閉音樂與音效' : '開啟音樂與音效';
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(sound));
     b.innerHTML = art(sound ? 'sound' : 'mute');
   });
-  cue();
 }
+function fadeMaster(value, seconds) {
+  const gain = master.gain, now = ac.currentTime;
+  const level = gain.value;
+  gain.cancelScheduledValues(now);
+  gain.setValueAtTime(level, now);
+  gain.linearRampToValueAtTime(value, now + seconds);
+}
+
+// 只由喇叭和分頁可見性控制。暫停整個時鐘，保留同一條音樂的播放位置。
+async function syncAudio(fromButton = false) {
+  const revision = ++audioRevision;
+  clearTimeout(suspendTimer);
+  clearTimeout(resumeTimer);
+  if (!sound || document.hidden) {
+    if (!ac) return;
+    const fade = document.hidden ? 0 : bgm.fade;
+    fadeMaster(0, fade);
+    const pause = () => {
+      if (revision !== audioRevision) return;
+      // 避免恢復時接著播放已過期的提示音。
+      for (const src of activeCues) src.disconnect();
+      activeCues.clear();
+      ac.suspend().catch(() => {});
+    };
+    if (fade) suspendTimer = setTimeout(pause, fade * 1000);
+    else pause();
+    return;
+  }
+
+  const blocked = () => {
+    if (revision !== audioRevision) return;
+    sound = false;
+    updateSoundButtons();
+    syncAudio();
+  };
+  try {
+    if (!ac) initAudio();
+    // 在點擊當下呼叫 resume，包含上一次 suspend 尚未完成的情況。
+    const ready = ac.resume();
+    resumeTimer = setTimeout(blocked, 2000);
+    await ready;
+    if (revision !== audioRevision) return;
+    clearTimeout(resumeTimer);
+    if (ac.state !== 'running') return blocked();
+    fadeMaster(1, bgm.fade);
+    if (fromButton) cue();
+    musicLoad ??= loadMusic();
+    if (!musicSource) {
+      const buffer = await musicLoad;
+      if (buffer && revision === audioRevision) startMusic(buffer);
+    }
+  } catch {
+    blocked();
+  }
+}
+function setSound() {
+  sound = !sound;
+  updateSoundButtons();
+  syncAudio(true);
+}
+document.addEventListener('visibilitychange', () => syncAudio());
+
 function announce(str) {
   const t = $('#toast');
   clearTimeout(timer);
@@ -337,11 +465,17 @@ function getPage(id) {
       player.name +
       '</strong><small>' +
       player.english +
-      '</small></div><div><h3>' +
+      '</small></div><div class="profile-copy"><h3>' +
       player.role +
-      '</h3><p>' +
-      player.intro +
-      '</p><div class="skills">' +
+      '</h3>' +
+      (player.slogan?.trim() ? '<p class="profile-slogan">' + player.slogan.trim() + '</p>' : '') +
+      '<div class="profile-intro">' +
+      player.intro
+        .trim()
+        .split(/\n\s*\n/)
+        .map((paragraph) => '<p>' + paragraph + '</p>')
+        .join('') +
+      '</div><div class="skills">' +
       player.skills
         .map(([label, value]) => '<b>' + label + '</b><span>' + value + '</span>')
         .join('') +
@@ -542,7 +676,7 @@ let cutState = null,
   cutFrame = 0;
 // 畫面、字幕、目標中心、容許半寬、單程毫秒數。
 const cuts = [
-  ['assets/images/claude.jpg', '手勢特寫', 0.38, 0.155, 1800],
+  ['assets/images/cut-gesture.jpg', '手勢特寫', 0.38, 0.155, 1800],
   ['assets/images/wide.jpg', '拉遠到全身', 0.67, 0.12, 1480],
   ['assets/images/starlake.jpg', '星湖近景', 0.48, 0.095, 1250],
 ];
@@ -554,7 +688,7 @@ function challenge() {
   cutState = { index: 0, points: 0, at: 0, running: false, pos: 0 };
   return (
     title('BONUS STAGE', '剪輯挑戰') +
-    '<div class="panel mini"><div class="shot"><img id="shot" src="assets/images/claude.jpg" alt="圖書館手勢分鏡"><span id="shotname">01 / 03　手勢特寫</span></div><div class="gauge"><div id="zone"></div><div id="cursor"></div></div>' +
+    `<div class="panel mini"><div class="shot"><img id="shot" src="${cuts[0][0]}" alt="圖書館手勢分鏡"><span id="shotname">01 / 03　手勢特寫</span></div><div class="gauge"><div id="zone"></div><div id="cursor"></div></div>` +
     '<p id="score" role="status">游標進入金色區域時，按空白鍵或點「切鏡」。</p><div class="row"><button id="cut" class="pixel" data-cut>開始挑戰</button>' +
     action('回到選關', 'select', 'link plain') +
     '</div></div>'

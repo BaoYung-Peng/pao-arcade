@@ -4,14 +4,16 @@
 const player = {
   name: "鮑圓鵬",
   english: "PAO YUAN PENG",
-  photo: "assets/images/profile.jpg", // 留空可直接使用像素頭像
-  photoPosition: "50% 35%", // 水平、垂直裁切位置，第二個數字越小越靠上
+  photo: "assets/images/profile.jpg",
+  photoPosition: "50% 35%",
   mail: "baoyungpeng1999@gmail.com",
   ig: "victor.bao.127",
   city: "台灣高雄",
   role: "遊戲 PV 剪輯 × 影音後期",
-  intro:
-    "我從 Java 全端開發轉向遊戲影像創作。剪角色 PV 時，我先聽人聲和樂句，決定觀眾該在哪一拍看見角色抬眼、轉身或收回手，再從生成素材裡挑選能接在一起的鏡頭。",
+  slogan: "讓角色在鏡頭中活過來，讓情感在畫面之外延續。",
+  intro: `我熱愛遊戲影像創作，著迷於角色表演、鏡頭語言與音樂節奏交織的瞬間。希望透過細膩的角色演出與富有節奏的影像敘事，賦予角色生命力，讓觀眾與角色產生情感共鳴。
+
+擁有軟體工程背景，結合 AI 影像生成、動畫合成與互動開發，探索影像創作的更多可能。`,
   skills: [
     ["分鏡與剪輯", "角色表演、鏡頭銜接、音樂節奏｜Premiere Pro、CapCut"],
     ["動畫與合成", "髮束分層、人物去背、色彩匹配｜After Effects、Krita"],

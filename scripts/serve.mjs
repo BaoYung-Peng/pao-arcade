@@ -11,6 +11,7 @@ const types = {
   '.woff2': 'font/woff2',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.mp3': 'audio/mpeg',
   '.pdf': 'application/pdf',
   '.txt': 'text/plain; charset=utf-8',
 };
