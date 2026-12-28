@@ -5,7 +5,7 @@ document.title = player.name + ' | ' + player.english + '・' + player.role;
 // 每關依序記錄頁面代號、名稱和圖示。
 const stages = [
   ['profile', '個人詳細資料', 'hero'],
-  ['history', '個人與工作經歷', 'case'],
+  ['history', player.careerTitle, 'case'],
   ['works', '作品集', 'film'],
 ];
 // 像素圖示逐列定義。句點是透明格，色票在 palette。
@@ -446,7 +446,7 @@ function getPage(id) {
       '<div class="process"><article class="panel"><div class="samples"><figure><img src="assets/images/hair20.jpg" alt="透明背景上的獨立髮片"><figcaption>髮片分層</figcaption></figure><figure><img src="assets/images/hair2.jpg" alt="合併完成的髮束與角色"><figcaption>套回角色</figcaption></figure></div><h3>讓髮尾慢半拍</h3><p>直接旋轉整片頭髮時，髮根會跟著滑動。我用 After Effects 的 Puppet Pin 固定髮根，讓中段先彎、髮尾再跟上，最後用 Graph Editor 逐次減小回彈幅度。</p></article>' +
       '<article class="panel"><div class="samples"><figure><img src="assets/images/scene2.jpg" alt="暖光下的電台播音室"><figcaption>暖色電台</figcaption></figure><figure><img src="assets/images/scene13.jpg" alt="冷色新聞攝影棚"><figcaption>冷色攝影棚</figcaption></figure></div><h3>讓角色融入新場景</h3><p>同一名角色從電台切換到新聞攝影棚，原本的暖光就顯得突兀。我用 Object Matte 分離人物，再以 Curves 調整亮度和色溫，配合新場景的光源方向補輪廓光。</p></article></div>' +
       '<div class="next">' +
-      action('返回經歷', 'history', 'link plain') +
+      action('返回' + player.careerTitle, 'history', 'link plain') +
       action('看作品集', 'works') +
       '</div>'
     );
@@ -524,7 +524,9 @@ function getPage(id) {
       '｜可跨區或遠端協作</span></div>' +
       contacts() +
       '</div></div>';
-  if (id === 'history')
+  if (id === 'history') {
+    const statement = player.careerStatement?.trim();
+    if (statement) html += '<p class="career-statement">' + statement + '</p>';
     html +=
       '<div class="panel journey">' +
       jobs
@@ -533,13 +535,14 @@ function getPage(id) {
             '<div class="milestone"><div class="year">' +
             year +
             '</div><div><h3>' +
-            role +
+            role.replace(/｜(.+)$/, '<span class="career-context"><span>｜</span>$1</span>') +
             '</h3><p>' +
             desc +
             '</p></div></div>',
         )
         .join('') +
       '</div>';
+  }
   if (id === 'works')
     html +=
       '<div class="works">' +
@@ -613,7 +616,10 @@ function show(id) {
     $('#start').focus({ preventScroll: true });
     return;
   }
-  $('#backText').textContent = id === 'select' ? '回到開場' : id === 'process' ? '經歷' : '選關';
+  $('#backText').textContent =
+    id === 'select' ? '回到開場' : id === 'process' ? player.careerTitle : '選關';
+  if (id === 'process') $('#back').setAttribute('aria-label', '返回' + player.careerTitle);
+  else $('#back').removeAttribute('aria-label');
   meter();
   view.innerHTML = getPage(id);
   if (id === 'profile') loadPortrait();

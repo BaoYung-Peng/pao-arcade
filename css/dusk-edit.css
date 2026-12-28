@@ -414,3 +414,167 @@ header #sound:hover,
     }
   }
 }
+
+/* STAGE 02｜創作與職涯歷程 */
+body[data-page='history'] #view {
+  --career-font: 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'Songti TC', 'PMingLiU', 'MingLiU', serif;
+  --career-size: clamp(18px, 1.45vw, 21px);
+  --career-color: #e3cda8;
+  --career-spacing: 0.055em;
+  --career-leading: 1.85;
+  --career-gap: clamp(18px, 2.3vh, 26px);
+  --career-fade: 500ms;
+  --career-step: 150ms;
+}
+body[data-page='history'] h2 {
+  margin-bottom: 0;
+}
+body[data-page='history'] #scroll {
+  scrollbar-color: #d9bc8880 transparent;
+}
+.career-statement {
+  margin-top: 12px;
+  font: 500 var(--career-size) / 1.8 var(--career-font);
+  letter-spacing: var(--career-spacing);
+  color: var(--career-color);
+  text-align: center;
+  text-wrap: balance;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+#game .journey {
+  max-width: 1040px;
+  margin-top: var(--career-gap);
+  padding: clamp(26px, 3.4vh, 36px) clamp(26px, 3.2vw, 46px);
+  isolation: isolate;
+  background: none;
+  border: none;
+}
+/* 背景獨立進場，避免父層透明度與每一列的淡入相乘。 */
+.journey::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid #d9bc885e;
+  border-radius: inherit;
+  background: linear-gradient(155deg, #13263bd9, #0c192ae6 60%);
+}
+.milestone {
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  column-gap: clamp(20px, 2.4vw, 36px);
+  padding-block: var(--career-gap);
+}
+#game .journey .milestone + .milestone {
+  border-top: 1px solid #d7b98742;
+}
+#game .journey .year {
+  color: #eacb97;
+  line-height: 1.5;
+  padding-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+#game .journey h3 {
+  color: #f8f3e9;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-wrap: balance;
+}
+#game .journey p {
+  margin: 10px 0 0;
+  line-height: var(--career-leading);
+  color: #d3dce6;
+  text-wrap: pretty;
+}
+@media (min-width: 821px) and (max-height: 840px) {
+  body[data-page='history'] #view {
+    --career-gap: clamp(14px, 4vh - 15px, 18px);
+    --career-leading: 1.8;
+  }
+  body[data-page='history'] .hud {
+    padding-block: 14px 6px;
+  }
+  body[data-page='history'] #scroll {
+    padding-block: 4px 14px;
+  }
+  body[data-page='history'] h2 {
+    font-size: clamp(36px, 5.8vh, 48px);
+  }
+  .career-statement {
+    margin-top: 8px;
+  }
+  #game .journey {
+    padding-block: 20px;
+  }
+  .journey + .next {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 820px) {
+  #game .journey {
+    padding: 24px clamp(18px, 4vw, 28px);
+  }
+  .journey .milestone {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  #game .journey .year {
+    padding-top: 0;
+    font-size: 16px;
+  }
+}
+@media (max-width: 610px) {
+  body[data-page='history'] #view {
+    --career-size: clamp(15px, 4.2vw, 17px);
+    --career-spacing: 0.035em;
+    --career-gap: 21px;
+  }
+  .journey + .next {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .journey + .next :last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 440px) {
+  /* 職稱和創作類別或單位各自一行，避免從職稱中間斷開。 */
+  .career-context {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+  .career-context > span,
+  body[data-page='process'] #back [data-icon] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-page='history'] #view.in {
+    animation: none;
+  }
+  body[data-page='history'] #view.in > :is(.eyebrow, h2, .career-statement, .next),
+  #view.in .journey::before,
+  #view.in .milestone {
+    animation: appear var(--career-fade) cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+    animation-delay: calc(var(--career-step) * var(--step, 0));
+  }
+  .career-statement {
+    --step: 1;
+  }
+  .journey::before,
+  .milestone:first-child {
+    --step: 2;
+  }
+  .milestone:nth-child(2) {
+    --step: 3;
+  }
+  .milestone:nth-child(n + 3),
+  .journey + .next {
+    --step: 4;
+  }
+  body[data-page='history'] #view.in > .next:focus-within {
+    animation: none;
+  }
+}
