@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "啟動履歷預覽",
+      "type": "process",
+      "command": "node",
+      "args": ["scripts/serve.mjs"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "檢查履歷檔案",
+      "type": "process",
+      "command": "node",
+      "args": ["scripts/check.mjs"],
+      "problemMatcher": []
+    }
+  ]
+}

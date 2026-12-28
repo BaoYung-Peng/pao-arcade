@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#241632" />
+    <meta name="referrer" content="no-referrer" />
+    <title>鮑圓鵬 | PAO YUAN PENG・遊戲 PV 剪輯與影音後期</title>
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="preload" href="assets/fonts/dot.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body data-page="title">
+    <canvas aria-hidden="true" id="studio"></canvas>
+    <div id="mug" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="cat" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></div>
+    <header>
+      <div class="brand"><span data-icon="pad"></span>PAO ARCADE</div>
+      <nav>
+        <button class="tiny" data-page="works"><span data-icon="film"></span>作品集</button
+        ><button
+          class="tiny"
+          id="sound"
+          aria-label="開啟音效"
+          title="開啟音效"
+          aria-pressed="false"
+        >
+          <span data-icon="mute"></span>
+        </button>
+      </nav>
+    </header>
+    <main id="glass">
+      <div id="skyFX" aria-hidden="true"></div>
+      <div id="opening">
+        <div class="hearts" aria-hidden="true">
+          <span data-icon="heart"></span><span data-icon="heart"></span
+          ><span data-icon="heart"></span>
+        </div>
+        <h1>鮑圓鵬</h1>
+        <div class="latin">PAO YUAN PENG</div>
+        <p class="role">遊戲 PV 剪輯 × 影音後期</p>
+        <button id="start" class="pixel" data-page="select">
+          <span class="play"></span>開始遊戲
+        </button>
+        <span class="enter">PRESS ENTER</span>
+      </div>
+    </main>
+    <div id="wipe"></div>
+    <section id="game" hidden>
+      <div class="hud">
+        <button class="back" id="back">
+          <span data-icon="home"></span><span id="backText">回到開場</span>
+        </button>
+        <div class="meter"><span id="stars"></span><span id="count"></span></div>
+        <button class="back" id="vol" title="音效" aria-label="開啟音效" aria-pressed="false">
+          <span data-icon="mute"></span>
+        </button>
+      </div>
+      <div id="scroll"><div id="view"></div></div>
+    </section>
+    <div id="toast" role="status" hidden></div>
+
+    <noscript
+      >請啟用 JavaScript 進入遊戲。<a href="https://www.youtube.com/watch?v=CNMIzVTd_k8"
+        >觀看角色 PV</a
+      ></noscript
+    >
+    <script src="vendor/three.min.js"></script>
+    <script src="js/studio.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/game.js"></script>
+  </body>
+</html>

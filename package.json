@@ -1,0 +1,10 @@
+{
+  "name": "pao-arcade-resume",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PAO ARCADE｜Three.js 互動履歷",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs"
+  }
+}
