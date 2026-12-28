@@ -12,6 +12,47 @@
   display: none;
 }
 
+/* 不佔用開場的垂直空間，提示切換時姓名和開始鍵維持原位。 */
+.audio-hint-slot {
+  position: relative;
+  flex: 0 0 0;
+}
+#audioHint {
+  position: absolute;
+  top: clamp(8px, 1.4vh, 15px);
+  left: 0.12em;
+  white-space: nowrap;
+  font: 400 clamp(12px, 0.95vw, 14px) / 1.4 var(--ui);
+  letter-spacing: 0.075em;
+  color: #d6cec0;
+  text-shadow: 0 1px 4px #050c17;
+  transition: opacity 0.22s ease-out;
+}
+#audioHint[aria-hidden='true'] {
+  opacity: 0;
+}
+@media (max-width: 960px), (max-height: 580px) {
+  /* 留在螢幕暗部，避開角色的髮絲與衣飾。 */
+  #audioHint span {
+    display: none;
+  }
+}
+@media (max-width: 660px), (max-height: 510px) {
+  #audioHint {
+    font-size: clamp(11px, 2.9vw, 12px);
+    letter-spacing: 0.04em;
+    top: 6px;
+  }
+}
+/* 推鏡中仍能隨時靜音，耳機鍵位於轉場遮罩上方。 */
+body[data-page='title'].busy header {
+  opacity: 1;
+  z-index: 10;
+}
+body[data-page='title'].busy header :is(.brand, [data-page='works']) {
+  visibility: hidden;
+}
+
 /* Studio headphones and two channel indicators. The LEDs indicate switch state,
    not measured audio levels. No extra HTML, even when game.js rewrites the icon. */
 header #sound,

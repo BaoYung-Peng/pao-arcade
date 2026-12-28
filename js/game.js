@@ -214,10 +214,20 @@ const bgm = {
   loopStart: 10.344,
   loopEnd: 70.310,
   crossfade: 0.030, // 只混合接點前的殘響
-  fade: 0.080, // 喇叭開關淡入淡出
+  fade: 0.080, // 耳機開關淡入淡出
+  introFadeDuration: 1.2, // 開場推鏡，只套用於背景音樂
 };
+// 偏好與目前播放狀態分開。每次載入都先靜音，只有耳機鍵能改寫偏好。
+const muteKey = 'pao-arcade-audio-muted';
+let mutedPreference = null;
+try {
+  const stored = localStorage.getItem(muteKey);
+  if (stored === 'true' || stored === 'false') mutedPreference = stored === 'true';
+} catch {} // 禁用儲存時沿用本頁的選擇。
+
 let ac, master, musicGain, effectsGain, musicLoad, musicSource;
 let audioRevision = 0, suspendTimer, resumeTimer;
+let introPending = false;
 const activeCues = new Set();
 
 function initAudio() {
@@ -226,7 +236,7 @@ function initAudio() {
   master.gain.value = 0;
   master.connect(ac.destination);
   musicGain = ac.createGain();
-  musicGain.gain.value = bgm.gain;
+  musicGain.gain.value = introPending ? 0 : bgm.gain;
   musicGain.connect(master);
   effectsGain = ac.createGain();
   effectsGain.connect(master);
@@ -269,7 +279,18 @@ function startMusic(buffer) {
   source.loopStart = Math.round(bgm.loopStart * buffer.sampleRate) / buffer.sampleRate;
   source.loopEnd = Math.round(bgm.loopEnd * buffer.sampleRate) / buffer.sampleRate;
   source.connect(musicGain);
-  source.start();
+  // 與音源共用起始時間，慢速下載或解碼不會吃掉淡入的前半段。
+  const now = ac.currentTime;
+  if (introPending) {
+    const curve = Float32Array.from({ length: 65 }, (_, i) => {
+      const t = i / 64;
+      return bgm.gain * t * t * (3 - 2 * t);
+    });
+    musicGain.gain.cancelScheduledValues(0);
+    musicGain.gain.setValueCurveAtTime(curve, now, bgm.introFadeDuration);
+    introPending = false;
+  }
+  source.start(now);
   musicSource = source;
 }
 
@@ -293,6 +314,11 @@ function cue(freq = 510, type = 'triangle', length = 0.12) {
   } catch {}
 }
 function updateSoundButtons() {
+  const hint = $('#audioHint');
+  hint.querySelector('span').hidden = mutedPreference === true;
+  hint.setAttribute('aria-hidden', String(sound));
+  if (sound) $('#start').removeAttribute('aria-describedby');
+  else $('#start').setAttribute('aria-describedby', hint.id);
   ['#sound', '#vol'].forEach((k) => {
     const b = $(k);
     b.title = sound ? '關閉音樂與音效' : '開啟音樂與音效';
@@ -301,23 +327,27 @@ function updateSoundButtons() {
     b.innerHTML = art(sound ? 'sound' : 'mute');
   });
 }
-function fadeMaster(value, seconds) {
-  const gain = master.gain, now = ac.currentTime;
+function rampGain(gain, value, seconds) {
+  const now = ac.currentTime;
   const level = gain.value;
-  gain.cancelScheduledValues(now);
-  gain.setValueAtTime(level, now);
-  gain.linearRampToValueAtTime(value, now + seconds);
+  // 清除包含已開始的淡入曲線，從當前音量銜接下一次操作。
+  gain.cancelScheduledValues(0);
+  gain.setValueAtTime(seconds ? level : value, now);
+  if (seconds) gain.linearRampToValueAtTime(value, now + seconds);
 }
 
-// 只由喇叭和分頁可見性控制。暫停整個時鐘，保留同一條音樂的播放位置。
-async function syncAudio(fromButton = false) {
+// 暫停整個時鐘，保留同一條音樂的播放位置。
+async function syncAudio(reason = 'visibility') {
   const revision = ++audioRevision;
   clearTimeout(suspendTimer);
   clearTimeout(resumeTimer);
   if (!sound || document.hidden) {
+    if (!sound) introPending = false;
     if (!ac) return;
+    // 切換分頁只暫停時鐘，手動靜音則同時取消尚未完成的開場淡入。
+    if (!sound) rampGain(musicGain.gain, musicGain.gain.value, 0);
     const fade = document.hidden ? 0 : bgm.fade;
-    fadeMaster(0, fade);
+    rampGain(master.gain, 0, fade);
     const pause = () => {
       if (revision !== audioRevision) return;
       // 避免恢復時接著播放已過期的提示音。
@@ -334,7 +364,7 @@ async function syncAudio(fromButton = false) {
     if (revision !== audioRevision) return;
     sound = false;
     updateSoundButtons();
-    syncAudio();
+    syncAudio('blocked');
   };
   try {
     if (!ac) initAudio();
@@ -345,8 +375,13 @@ async function syncAudio(fromButton = false) {
     if (revision !== audioRevision) return;
     clearTimeout(resumeTimer);
     if (ac.state !== 'running') return blocked();
-    fadeMaster(1, bgm.fade);
-    if (fromButton) cue();
+    const opening = reason === 'start';
+    rampGain(master.gain, 1, opening ? 0 : bgm.fade);
+    if (opening) cue(300, 'sine');
+    if (reason === 'button') {
+      rampGain(musicGain.gain, bgm.gain, bgm.fade);
+      cue();
+    }
     musicLoad ??= loadMusic();
     if (!musicSource) {
       const buffer = await musicLoad;
@@ -358,9 +393,14 @@ async function syncAudio(fromButton = false) {
 }
 function setSound() {
   sound = !sound;
+  mutedPreference = !sound;
   updateSoundButtons();
-  syncAudio(true);
+  syncAudio('button');
+  try {
+    localStorage.setItem(muteKey, String(mutedPreference));
+  } catch {} // 儲存失敗不影響本頁開關。
 }
+updateSoundButtons();
 document.addEventListener('visibilitychange', () => syncAudio());
 
 function announce(str) {
@@ -597,7 +637,12 @@ function show(id) {
 // 開場與選單之間使用 Three.js 鏡頭動畫，其他頁面直接切換。
 function go(id) {
   if (busy || id === page) return;
-  cue(300);
+  if (page === 'title' && id === 'select' && !sound && mutedPreference !== true) {
+    sound = true;
+    introPending = !musicSource;
+    updateSoundButtons();
+    syncAudio('start');
+  } else cue(300);
   busy = true;
   if (id === 'title' || page === 'title') {
     body.classList.add('busy');
