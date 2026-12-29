@@ -6,7 +6,7 @@ document.title = player.name + ' | ' + player.english + '・' + player.role;
 const stages = [
   ['profile', '個人詳細資料', 'hero'],
   ['history', player.careerTitle, 'case'],
-  ['works', '作品集', 'film'],
+  ['works', escapeText(player.portfolioTitle?.trim() || '精選作品'), 'film'],
 ];
 // 像素圖示逐列定義。句點是透明格，色票在 palette。
 const icons = {
@@ -437,6 +437,41 @@ function meter() {
   $('#count').textContent = starred.size + ' / 3';
   $('.meter').setAttribute('aria-label', '已完成 ' + starred.size + ' 關');
 }
+function escapeText(value) {
+  return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+function renderWork(work, featured) {
+  const tags = (work.tags ?? []).map(tag => tag.trim()).filter(Boolean);
+  const list = tags.length
+    ? '<ul class="work-tags">' + tags.map(tag => '<li>' + escapeText(tag) + '</li>').join('') + '</ul>'
+    : '';
+  const link = /^https?:\/\//i.test(work.link)
+    ? external(escapeText(work.action), escapeText(work.link), featured ? 'link' : 'link plain')
+    : '';
+  return `<article class="panel work${featured ? ' work--featured' : ''}">
+    <img src="${escapeText(work.img)}" alt="${escapeText(work.alt)}">
+    <div class="work-copy">
+      ${featured ? '<span class="work-label">主打作品</span>' : ''}
+      <div class="category">${escapeText(work.type)}</div>
+      <h3>${escapeText(work.name)}</h3>
+      <p>${escapeText(work.text)}</p>
+      ${list}
+      ${link}
+    </div>
+  </article>`;
+}
+
+function renderPortfolio() {
+  if (!works.length) return '<p class="portfolio-empty">作品整理中，敬請期待。</p>';
+  // 只調整顯示順序，剪輯挑戰仍使用第一筆作品的影片。
+  const index = Math.max(0, works.findIndex(work => work.featured === true));
+  const rest = works.filter((_, i) => i !== index);
+  return '<div class="works">' + renderWork(works[index], true)
+    + rest.map(work => renderWork(work, false)).join('') + '</div>';
+}
+
 function getPage(id) {
   let n = stages.findIndex((x) => x[0] === id);
   if (id === 'bonus') return challenge();
@@ -543,28 +578,11 @@ function getPage(id) {
         .join('') +
       '</div>';
   }
-  if (id === 'works')
-    html +=
-      '<div class="works">' +
-      works
-        .map(
-          (p) =>
-            '<article class="panel work"><img src="' +
-            p.img +
-            '" alt="' +
-            p.alt +
-            '"><div class="category">' +
-            p.type +
-            '</div><h3>' +
-            p.name +
-            '</h3><p>' +
-            p.text +
-            '</p>' +
-            external(p.action, p.link, 'link') +
-            '</article>',
-        )
-        .join('') +
-      '</div>';
+  if (id === 'works') {
+    const statement = player.portfolioStatement?.trim();
+    if (statement) html += '<p class="portfolio-statement">' + escapeText(statement) + '</p>';
+    html += renderPortfolio();
+  }
   const upcoming = [...stages.slice(n + 1), ...stages.slice(0, n)].find((x) => !starred.has(x[0]));
   return (
     html +
