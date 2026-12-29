@@ -445,6 +445,57 @@ body.busy #wipe {
 #game .milestone + .milestone {
   border-color: #ceac7660;
 }
+#game .milestone-link {
+  display: inline-block;
+  margin-top: 11px;
+  font: 500 0.88rem / 1.6 var(--ui);
+  letter-spacing: 0.03em;
+  color: #dfc190;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+#game .milestone-link__lead {
+  display: inline-block;
+  margin-right: 0.42em;
+  font-size: 0.82em;
+  opacity: 0.82;
+  transition: opacity 0.2s ease;
+}
+#game .milestone-link__text {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.2s ease;
+}
+#game .milestone-link__arrow {
+  display: inline-block;
+  margin-left: 0.28em;
+  font-size: 0.92em;
+  opacity: 0.85;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+#game .milestone-link:is(:hover, :focus-visible) {
+  color: #ffe8c2;
+}
+#game .milestone-link:is(:hover, :focus-visible) .milestone-link__text {
+  text-decoration-color: #edc082b8;
+}
+#game .milestone-link:is(:hover, :focus-visible) .milestone-link__arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+#game .milestone-link:is(:hover, :focus-visible) .milestone-link__lead {
+  opacity: 1;
+}
+#game .milestone-link:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
 #game .gauge {
   border-color: #020b18;
   background-color: #2c4256;

@@ -565,16 +565,37 @@ function getPage(id) {
     html +=
       '<div class="panel journey">' +
       jobs
-        .map(
-          ([year, role, desc]) =>
+        .map((job) => {
+          const [year, role, desc, extra] = Array.isArray(job)
+            ? job
+            : [job.year, job.role, job.desc ?? job.text, job];
+          const link = extra?.link ?? (extra?.url ? extra : null);
+          const label = link?.label?.trim(),
+            url = link?.url?.trim();
+          const linkHtml =
+            label && /^https?:\/\//i.test(url)
+              ? external(
+                  '<span class="milestone-link__lead" aria-hidden="true">▸</span>' +
+                    '<span class="milestone-link__text">' +
+                    escapeText(label) +
+                    '</span>' +
+                    '<span class="milestone-link__arrow" aria-hidden="true">\uFEFF↗</span>',
+                  escapeText(url),
+                  'milestone-link',
+                )
+              : '';
+          return (
             '<div class="milestone"><div class="year">' +
             year +
             '</div><div><h3>' +
             role.replace(/｜(.+)$/, '<span class="career-context"><span>｜</span>$1</span>') +
             '</h3><p>' +
             desc +
-            '</p></div></div>',
-        )
+            '</p>' +
+            linkHtml +
+            '</div></div>'
+          );
+        })
         .join('') +
       '</div>';
   }

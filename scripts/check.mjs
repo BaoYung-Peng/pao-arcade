@@ -16,13 +16,13 @@ const paths = [
   'css/game.css',
   'css/dusk.css',
   'css/dusk-edit.css',
-  'assets/dusk/harbor.png',
-  'assets/dusk/harbor-tall.png',
+  'assets/dusk/harbor.webp',
+  'assets/dusk/harbor-tall.webp',
   'assets/dusk/OFL.txt',
   'assets/fonts/arcade.woff2',
   'assets/fonts/dot.woff2',
   'assets/resume.pdf',
-  ...(all.match(/assets\/images\/[a-zA-Z0-9_.-]+\.(?:jpg|png)/g) || []),
+  ...(all.match(/assets\/images\/[a-zA-Z0-9_.-]+\.(?:jpg|png|webp)/g) || []),
   ...(all.match(/assets\/audio\/[a-zA-Z0-9_.-]+\.mp3/g) || []),
 ];
 const required = new Set(paths);

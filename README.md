@@ -6,7 +6,7 @@
 
 我把剪輯桌做成了一份互動履歷，窗外是入夜的高雄港。按下「開始遊戲」，鏡頭推進螢幕，由你決定先看「個人詳細資料」、「創作與職涯歷程」或「作品集」。每進入一關，剪輯時間軸就亮起一格。
 
-![港都入夜。窗外是高雄港與八五大樓，螢幕裡的 Claude 回望桌前的觀眾。](assets/dusk/harbor.png)
+![港都入夜。窗外是高雄港與八五大樓，螢幕裡的 Claude 回望桌前的觀眾。](assets/dusk/harbor.webp)
 
 ## 角色 PV｜Claude world Story
 
@@ -83,7 +83,7 @@ npm run dev
 | --- | --- |
 | 履歷與作品 | [js/profile.js](js/profile.js) 的 `player`、`jobs`、`works` 分別管理個人資料、經歷與作品。第一關的 `player.slogan` 與第二關的 `player.careerStatement` 可分別留空隱藏。第二關標題及導覽名稱由 `player.careerTitle` 設定。 |
 | 下載版履歷 | [assets/resume.pdf](assets/resume.pdf) 是獨立檔案。更新網站資料後，需另行更新 PDF 並核對作品連結與 QR Code。 |
-| 開場動畫 | [js/dusk-motion.js](js/dusk-motion.js) 的 `tune` 控制動態參數。更換 [橫幅](assets/dusk/harbor.png) 或 [直幅](assets/dusk/harbor-tall.png) 後，需同步校準 `wide` 或 `tall` 的座標。 |
+| 開場動畫 | [js/dusk-motion.js](js/dusk-motion.js) 的 `tune` 控制動態參數。更換 [橫幅](assets/dusk/harbor.webp) 或 [直幅](assets/dusk/harbor-tall.webp) 後，需同步校準 `wide` 或 `tall` 的座標。 |
 | 作品封面與挑戰 | 作品封面使用 `claude.jpg`，挑戰第一鏡使用 `cut-gesture.jpg`。兩者可獨立替換。[js/game.js](js/game.js) 的 `cuts` 設定各鏡的圖片、切點、容許範圍與移動時間。 |
 | 背景音樂 | 更換 `assets/audio/pao-arcade-b.mp3` 時，需同步更新 `js/game.js` 中 `bgm` 的音檔長度、循環起訖與交叉淡化設定。 |
 | 版面與樣式 | [index.html](index.html) 依序載入 [基礎版面](css/game.css)、[港都主題](css/dusk.css) 和 [剪輯介面](css/dusk-edit.css)。資源路徑以首頁為基準。 |
