@@ -2,7 +2,7 @@
 
 **鮑圓鵬 PAO YUAN PENG**　·　遊戲 PV 剪輯與影音後期
 
-[**觀看角色 PV《Claude world Story》**](https://www.youtube.com/watch?v=CNMIzVTd_k8)（1 分 57 秒）　·　[一頁式履歷 PDF](assets/resume.pdf)　·　[聯絡我](mailto:baoyungpeng1999@gmail.com)　·　[本機預覽](#本機預覽)
+[**觀看角色 PV《Claude world Story》**](https://www.youtube.com/watch?v=CNMIzVTd_k8)（1 分 57 秒）　·　[兩頁式履歷 PDF](assets/resume.pdf)　·　[聯絡我](mailto:baoyungpeng1999@gmail.com)　·　[本機預覽](#本機預覽)
 
 我把剪輯桌做成了一份互動履歷，窗外是入夜的高雄港。按下「開始遊戲」，鏡頭推進螢幕，由你決定先看「個人詳細資料」、「創作與職涯歷程」或「作品集」。每進入一關，剪輯時間軸就亮起一格。
 

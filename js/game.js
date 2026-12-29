@@ -431,7 +431,7 @@ const contacts = () =>
   '</div>';
 const title = (s, t) => '<div class="eyebrow">' + s + '</div><h2 tabindex="-1">' + t + '</h2>';
 const printButton =
-  '<a href="assets/resume.pdf" download="PAO_YUAN_PENG_履歷與作品.pdf" class="link plain">下載履歷 PDF</a>';
+  '<a href="assets/resume.pdf" download="鮑圓鵬_遊戲PV剪輯與影音後期.pdf" class="link plain">下載履歷 PDF</a>';
 function meter() {
   $('#stars').innerHTML = [0, 1, 2].map((n) => art(n < starred.size ? 'star' : 'empty')).join('');
   $('#count').textContent = starred.size + ' / 3';
